@@ -1,5 +1,34 @@
 # Cambios
 
+## 0.9.1 — Copias de trabajo con letrero
+
+Cada actividad puede vivir en su propia copia del repo (`git worktree`), y
+esas copias no se borraban nunca. Una copia solo se puede borrar sin riesgo
+cuando su trabajo ya está en la rama principal, y ese merge lo hace el dueño
+después de que la sesión cerró. En un proyecto se juntaron 21 copias; 15 ya
+estaban mergeadas y sin cambios, unos 12 GB.
+
+**Qué cambia**
+
+- **Cada copia lleva un letrero**, que es el candado de git (`git worktree
+  lock`). Git no deja borrar una copia con candado. `ciclo.py` lo pone solo:
+  «ocupada» al marcar el paso 1 y «esperando merge» al cerrar el 16.
+- **Al arrancar, `copias.py quitar`** borra solo las copias que dicen
+  «esperando merge», no tienen cambios sin guardar y no tienen commits fuera
+  de la principal remota. Nunca toca la copia principal ni la copia donde
+  corre la sesión, y nunca usa `--force`. Con la copia se borra su rama local
+  ya mergeada (`git branch -d`). Dice cuánto espacio liberó y lista las que
+  siguen vivas con su motivo.
+- **Las copias sin letrero no se tocan.** Una copia recién creada también
+  está «sin cambios y sin commits fuera de main». Sin el letrero, una
+  conversación le podría borrar a otra la copia que acaba de abrir.
+- **Copias viejas, solo con el dueño:** `copias.py quitar --sin-letrero`
+  enseña las que quitaría y no borra nada. Son las ya mergeadas, sin cambios,
+  con trabajo propio y quietas por más de 24 h. Con `--confirmo` las quita.
+
+Un PR mergeado con squash no se detecta como mergeado: su copia se queda y se
+lista.
+
 ## 0.9.0 — El checklist mecánico
 
 Con un tracker por MCP, el checklist del ciclo era una regla de palabra. Los

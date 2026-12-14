@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versión-0.9.0-1f5c8f">
+  <img alt="Versión" src="https://img.shields.io/badge/versión-0.9.1-1f5c8f">
   <img alt="Plugin de Claude Code" src="https://img.shields.io/badge/Claude_Code-plugin-a5761c">
   <img alt="Python 3" src="https://img.shields.io/badge/Python-3-4b5566">
   <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-1a7f37">
@@ -203,6 +203,14 @@ se le pase registrar nada no depende de la memoria de Claude:
   máquina retoma desde ahí.
 - **Un paso mal marcado** solo se reabre con tu permiso escrito, y lo
   anterior queda guardado.
+- **Las copias de trabajo llevan letrero.** Si la actividad vive en su propia
+  copia del repo (`git worktree`), al marcar el paso 1 la copia queda
+  «ocupada» y al cerrar el 16 queda «esperando merge». Cuando mergeas el PR,
+  la siguiente vez que arranca Claude quita esas copias: solo las que ya están
+  en la principal y no tienen nada sin guardar. Nunca toca una «ocupada», ni
+  una sin letrero, ni la copia donde está trabajando, y te dice cuánto espacio
+  liberó. Las copias viejas sin letrero se quitan solo cuando tú lo confirmas
+  (`copias.py quitar --sin-letrero`).
 - **Documentar es siempre lo último** (paso 16). Si tu tracker mueve la
   tarjeta solo al completar las subtareas, eso coincide con el paso a Revisión
   de código. Claude nunca cuenta con ese movimiento: después de marcar revisa
@@ -602,7 +610,7 @@ skills/configurar/     /capitan:configurar
 skills/trabajar/       /capitan:trabajar — el método completo
 hooks/hooks.json       qué candado corre en qué momento
 scripts/               candados, tablero, medidor, reporte y sus revisores
-tests/                 pruebas del tablero, el checklist y los candados (python3 -m unittest discover -s tests)
+tests/                 pruebas del tablero, el checklist, las copias y los candados (python3 -m unittest discover -s tests)
 plantillas/            el brief de agentes y la página del reporte
 docs/assets/           el banner y los diagramas de este README
 ```
