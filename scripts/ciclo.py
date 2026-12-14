@@ -509,6 +509,29 @@ def _marcar(cwd: str, clave: str, n: int, estado: str, texto: str) -> tuple[dict
     return c, p
 
 
+def letrero_de_copia(cwd: str, c: dict, p: dict) -> None:
+    """El letrero de la copia de trabajo de la actividad (copias.py): «ocupada» al marcar el
+    paso 1, «esperando merge» al cerrar el último. Si falla, avisa y no detiene el checklist."""
+    if p["n"] == 1:
+        estado = "ocupada"
+    elif p["n"] == len(c["pasos"]) and all(cerrado(x) for x in c["pasos"]):
+        estado = "esperando"
+    else:
+        return
+    rama = (paso_de(c, 1).get("dato") or {}).get("rama")
+    if not rama:
+        return
+    try:
+        import copias
+        ruta = copias.letrero_de_rama(cwd, rama, estado, c["clave"])
+    except (Rechazo, OSError) as e:
+        print(f"Aviso: no pude poner el letrero a la copia de {rama} ({e}). "
+              f"Ponlo a mano: copias.py letrero <ruta> {estado} --clave {c['clave']}")
+        return
+    if ruta:
+        print(f"Copia de trabajo {ruta}: letrero «{copias.ESTADOS[estado]}».")
+
+
 # ---------------------------------------------------------------------- CLI
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="ciclo.py", description="El checklist del ciclo, mecánico.")
@@ -564,6 +587,7 @@ def main(argv: list[str] | None = None) -> int:
             print("  " + titulo_espejo(p))
             if p["n"] == len(c["pasos"]):
                 print(f"Copia para el PR: {os.path.relpath(ruta_copia(cwd, c['clave']), raiz(cwd))} (súmala al commit del relevo).")
+            letrero_de_copia(cwd, c, p)
     except Rechazo as e:
         print(f"ciclo: {e}", file=sys.stderr)
         return 1

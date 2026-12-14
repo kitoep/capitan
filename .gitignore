@@ -1,3 +1,8 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Configuración local: nunca se versiona
+.env
+.env.*
+!.env.example

@@ -193,7 +193,11 @@ si la nueva aprieta a una existente, se avisa y el dueño decide.
    `estado.md`; lo que falló se vuelve actividad nueva con la prueba que lo
    mostró.
 7. `git fetch` y parte de la rama principal al día. Árbol limpio; si no lo
-   está, no toques lo ajeno — repórtalo.
+   está, no toques lo ajeno — repórtalo. Luego **quita las copias de trabajo
+   que ya no se usan**: `python3 {CAPITAN}/scripts/copias.py quitar`
+   (§Capacidad de la máquina, «Copias de trabajo con letrero»). Di en una
+   línea cuántas quitó y cuánto espacio liberó, y lista las que siguen vivas
+   con su motivo.
 8. **¿Hay una actividad a medias?** (En curso, o con el checklist del ciclo
    incompleto). Va primero: lee su checklist y retómala en su **primer paso
    abierto**, no de memoria (§El checklist del ciclo).
@@ -402,8 +406,27 @@ y el dueño se queda sin poder trabajar.
     (`ln -s`) a la carpeta de dependencias de otra copia;
   - la imagen de pruebas lleva **nombre fijo** en el compose (`image:`), para que
     cada `docker compose -p <copia>` la reuse en vez de construir la suya;
-  - al cerrar la actividad se borran su carpeta de dependencias, su imagen y la
-    copia (`git worktree remove`), y de vez en cuando `git worktree prune`.
+  - al cerrar la actividad se apagan sus contenedores y se borra su imagen si
+    nadie más la usa. La copia NO se borra todavía: su trabajo entra a la
+    principal cuando el dueño mergea el PR de la sesión, y eso pasa después.
+- **Copias de trabajo con letrero.** Cada copia de una actividad lleva un
+  letrero, que es el candado de git (`git worktree lock`): git no deja borrar
+  una copia con candado. `ciclo.py` lo pone solo:
+  - **«ocupada»** al marcar el paso 1 (si la rama vive en una copia aparte);
+  - **«esperando merge»** al cerrar el 16.
+
+  Al arrancar, `copias.py quitar` borra solo las que dicen «esperando merge»,
+  no tienen cambios sin guardar y no tienen commits fuera de la principal
+  remota; nunca la copia principal ni aquella donde corre la sesión, y nunca
+  con `--force`. Con la copia se va su carpeta de dependencias (es ignorada
+  por git) y se borra su rama local (`git branch -d`). Una copia sin letrero
+  (de antes, creada a mano o por otra conversación) no se toca: solo se lista.
+  Si el letrero falla, `ciclo.py` avisa y no detiene el checklist; ponlo a
+  mano con `copias.py letrero <ruta> ocupada|esperando --clave ACT-0xx`.
+  **Copias viejas sin letrero:** solo con el dueño.
+  `copias.py quitar --sin-letrero` enseña cuáles quitaría, sin borrar
+  nada: ya mergeadas, sin cambios, con trabajo propio y quietas por más de
+  24 h. Se borran solo si el dueño dice que sí, con `--confirmo`.
 - **Regulación dinámica mientras corren.** Medir antes de lanzar no basta: la
   carga sube a media corrida. Con varios trabajos pesados en paralelo, deja
   corriendo en segundo plano `{CAPITAN}/scripts/regulador_de_carga.sh
